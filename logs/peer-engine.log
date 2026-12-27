@@ -1,0 +1,20 @@
+[strata] 2026-12-28 00:35:07 engine started: /home/user/workspace/official-strata-build-sm60-sm75/nemochonk/ncx --serve --model /home/user/workspace/strata-models/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ2_S.gguf --ctx 8192 --peer-device 1 --peer-pool --ram-gib 39.45
+[ncx] elastic KV ON (granule 2.0 MiB, ctx=8192, kv=bf16)
+[ncx] GGUF opened: 40 blocks (28 MoE x 512 experts = 27.86 GiB packed experts, routing prior: Strata 28x512)
+[ncx] Section 1 (0.00 GiB) read sequentially in 0.0s
+[ncx] ARCH NVIDIA GeForce RTX 2070: sm_75, 36 SMs, L2 4 MiB, VRAM 7.6 GiB (discrete) -> class Turing, table: RTX 2080 Ti 11 GB (Vast, PCIe 3.0) 12-18: tmax 1024 prefill +26% (decode -4%), int8 experts prefill +14% decode +4%; W1R/W2P/scratch flat; DMTP-5 x0.68 so off | w1 rows/warp 4, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default off, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 2.46 + state 0.04 (kv_max 0.08 elastic) + scratch 0.45 + experts 3.50 (pool 1471) = 7.23 GiB of budget 7.60 GiB
+[ncx] trunk uploaded: 2.87 GiB in 83.1s
+[ncx] host link 11.9 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 16 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] split miss policy: cpu_max_pinned=24 cpu_max_pageable=24 async_promo=on promo_budget=3 admit_margin=1.00
+[ncx] experts: PEER-POOL (host-staged), GPU1 10.96 GiB (5668 experts) + GPU0 POOL 3.30 GiB (1667 hot + 128 scratch, elastic VMM) + pinned RAM 16.90 GiB + pageable RAM 0.00 GiB
+[ncx] READY: trunk 2.87 GiB + experts 3.30 GiB (pool) + state 0.03 GiB; GPU used 7.26 GiB of 7.60 GiB (plan 7.23 GiB, delta 26 MiB); load 633.5s
+[ncx] serve: auto conversation cache = 7936 MiB (free RAM 21.7 GiB)
+[ncx] serve: speculative decode off (experts in VRAM 51%, expected hit mass 87%)
+[ncx] serve: host-RAM conversation cache ON (7936 MiB, 12 slots, min 1024 tokens)
+[kv] pos 18: mapped 0.047 GiB of 0.08 GiB reserved; device used 7.30 GiB
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 7.26 GiB
+[kv] pos 609: mapped 0.047 GiB of 0.08 GiB reserved; device used 7.30 GiB
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 7.26 GiB
+[kv] pos 27: mapped 0.047 GiB of 0.08 GiB reserved; device used 7.30 GiB
