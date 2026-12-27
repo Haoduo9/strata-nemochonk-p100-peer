@@ -1,0 +1,5 @@
+Strata/
+build-sm60-sm75/
+*.local.json
+*.gguf
+logs/*.full
