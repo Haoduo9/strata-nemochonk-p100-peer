@@ -1,0 +1,18 @@
+[strata] 2026-12-27 23:21:10 engine started: /home/user/workspace/strata-official-engine/cuda12-extracted/strata-nemochonk --serve --model /home/user/workspace/strata-models/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ2_S.gguf --ctx 8192 --ram-gib 39.49
+[ncx] elastic KV ON (granule 2.0 MiB, ctx=8192, kv=bf16)
+[ncx] GGUF opened: 40 blocks (28 MoE x 512 experts = 27.86 GiB packed experts, routing prior: Strata 28x512)
+[ncx] Section 1 (0.00 GiB) read sequentially in 0.0s
+[ncx] ARCH NVIDIA GeForce RTX 2070: sm_75, 36 SMs, L2 4 MiB, VRAM 7.6 GiB (discrete) -> class Turing, table: RTX 2080 Ti 11 GB (Vast, PCIe 3.0) 12-18: tmax 1024 prefill +26% (decode -4%), int8 experts prefill +14% decode +4%; W1R/W2P/scratch flat; DMTP-5 x0.68 so off | w1 rows/warp 4, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default off, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 2.46 + state 0.04 (kv_max 0.08 elastic) + scratch 0.45 + experts 3.50 (pool 1471) = 7.23 GiB of budget 7.60 GiB
+[ncx] trunk uploaded: 2.87 GiB in 81.6s
+[ncx] host link 11.5 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 16 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] split miss policy: cpu_max_pinned=24 cpu_max_pageable=24 async_promo=on promo_budget=3 admit_margin=1.00
+[ncx] experts: POOL 1611 exact-size hot slots + 128 scratch x 2.44 MiB (3.32 GiB VRAM, elastic VMM), pinned RAM 27.86 GiB, pageable RAM 0.00 GiB, seeded 1611 hot experts in 862.3s
+[ncx] READY: trunk 2.87 GiB + experts 3.32 GiB (pool) + state 0.03 GiB; GPU used 7.28 GiB of 7.60 GiB (plan 7.23 GiB, delta 48 MiB); load 943.9s
+[ncx] serve: auto conversation cache = 3584 MiB (free RAM 11.3 GiB)
+[ncx] serve: speculative decode on (experts in VRAM 11%, expected hit mass 42%)
+[ncx] serve: host-RAM conversation cache ON (3584 MiB, 12 slots, min 1024 tokens)
+[kv] pos 18: mapped 0.047 GiB of 0.08 GiB reserved; device used 7.33 GiB
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 7.29 GiB
+[kv] pos 609: mapped 0.047 GiB of 0.08 GiB reserved; device used 7.34 GiB
