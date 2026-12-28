@@ -1,0 +1,37 @@
+{
+  "exe": "/path/to/build-sm60-sm75/nemochonk/ncx",
+  "args": [
+    "--model",
+    "/data/models/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ2_S.gguf",
+    "--ctx",
+    "384000",
+    "--peer-device",
+    "1",
+    "--peer-pool",
+    "--kv",
+    "q4_0",
+    "--tmax",
+    "1024"
+  ],
+  "env": {
+    "NCX_TMAX": "1024"
+  },
+  "tokenizer": "/data/models/tokenizer-serve",
+  "model_name": "nemochonk-custom-nemochonk-uncensored-iq2-s",
+  "arch": "nemochonk",
+  "log": "/path/to/logs/nemochonk-384k-engine.log",
+  "lib_dirs": [],
+  "port": 8080,
+  "drafting": "off",
+  "family": "nemochonk",
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "min_p": 0.005
+  },
+  "gpu": [1, 0],
+  "gpus_asked": true,
+  "shape_title": "Mistral 5 Nano NemoChonk-Nano-95B-A7B",
+  "custom": true,
+  "display_name": "NemoChonk Uncensored IQ2_S"
+}
