@@ -25,6 +25,9 @@ Same GGUF (`NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ2_S.gguf`,
 |---|---:|---:|---:|
 | Official 0.1.96 CUDA12 binary, 40HX only | 609 tok | 192.1 tok/s | 21.5 tok/s |
 | **this build, 40HX primary + P100 peer-pool** | 609 tok | **352.2 tok/s** | **42.9 tok/s** |
+| this build + `NCX_TMAX=1024` / `--tmax 1024` (+ `--kv q4_0`) | 609 tok | **434.4 tok/s** (+23 %) | 44.8 tok/s |
+| same, 8K context prompt | 8045 tok | **487.8 tok/s** | 44.8 tok/s (16-token answer) |
+| 384K-context config, 8K prompt after reload | 8045 tok | 480.5 tok/s | 40.2 tok/s (16-token answer) |
 | this build | 27 tok | 97.3 tok/s | **50.1 tok/s** (85-token answer) |
 | earlier sm_60 fork 0.1.84, 40HX + P100 peer | 609 tok | 31.7 tok/s | 12.2 tok/s |
 | earlier sm_60 fork 0.1.84, P100 only | 336 tok | 9.3 tok/s | 4.3 tok/s |
@@ -90,6 +93,14 @@ cmake --build build-sm60-sm75 --target ncx -j 12
   `Unknown argument: --peer-pool`. The installed `strata-nemochonk` package
   binary is the ncx runtime.
 
+## Prebuilt binary
+
+A prebuilt build of this `ncx` (`sm_60;sm_75`, CUDA 12.6) is attached to the
+[releases](https://github.com/Haoduo9/strata-nemochonk-p100-peer/releases).
+It is an **unmodified build of Strata 0.1.96** (MIT, commit `3cc82e5`); see the
+release's `NOTICE.md` and `LICENSE.strata`. CUDA 12.x runtime libraries are
+not bundled, and no model weights are included.
+
 ## Run
 
 The easiest way is to let Strata create a model config once (or reuse an
@@ -97,23 +108,27 @@ existing one for this model), then adapt it with `scripts/make-profile.sh`:
 
 ```bash
 # adapt an existing Strata NemoChonk run config for this model
-BASE=~/.local/share/strata/install/strata-nemochonk-custom-<name>.json \
+BASE=profiles/nemochonk-0196-peer.example.json \
 EXE=$PWD/build-sm60-sm75/nemochonk/ncx \
-OUT=profiles/nemochonk-peer.local.json \
+MODEL=/data/models/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GSQ-RCO-IQ2_S.gguf \
+OUT=profiles/nemochonk-384k.local.json \
+CTX=384000 KV=q4_0 TMAX=1024 \
 bash scripts/make-profile.sh
 
-strata serve --profile profiles/nemochonk-peer.local.json
+strata serve --profile profiles/nemochonk-384k.local.json
 ```
 
 The important fields of the resulting profile (see
-[profiles/nemochonk-0196-peer.example.json](profiles/nemochonk-0196-peer.example.json)):
+[profiles/nemochonk-0196-384k.example.json](profiles/nemochonk-0196-384k.example.json)):
 
 ```json
 {
   "exe": "/path/build-sm60-sm75/nemochonk/ncx",
   "gpu": [1, 0],
-  "args": ["--model", "/path/model.gguf", "--ctx", "8192",
-           "--peer-device", "1", "--peer-pool"]
+  "args": ["--model", "/path/model.gguf", "--ctx", "384000",
+           "--peer-device", "1", "--peer-pool",
+           "--kv", "q4_0", "--tmax", "1024"],
+  "env": {"NCX_TMAX": "1024"}
 }
 ```
 
@@ -147,6 +162,50 @@ the example).
 With `--peer-pool` the engine labels the primary's own pool `GPU0` and the
 peer `GPU1` regardless of the `CUDA_VISIBLE_DEVICES` order; here the peer
 (P100) is the 10.96 GiB tier.
+
+## Tuning and context
+
+### Tmax (`NCX_TMAX=1024` / `--tmax 1024`)
+
+For a primary card under 10 GiB, ncx clamps the prefill Tmax to **512**
+unless `NCX_TMAX` or `--tmax` is set (Turing's table value is 1024,
+"prefill +26 %"). On the 40HX (7.6 GiB):
+
+| 609-token prompt | Tmax 512 (default) | Tmax 1024 (+ `--kv q4_0`) |
+|---|---:|---:|
+| prefill | 352.2 tok/s | **434.4 tok/s (+23 %)** |
+| decode | 42.9 tok/s | 44.8 tok/s |
+| load | 633.5 s | 747.3 s |
+| experts in VRAM | 51 % (5668 + 1667) | 49 % (5556 + 1495) |
+| expected hit mass | 87 % | 86 % |
+
+The larger chunk costs scratch VRAM (0.45 → 0.70 GiB), which shrinks both
+expert pools and slows the load. The `--kv q4_0` part only changes KV from
+0.08 to 0.03 GiB at 8K; the prefill gain is the Tmax change.
+
+### 8K prompt and 384K context
+
+- **8K context prompt**: an 8045-token prompt ran at **487.8 tok/s** prefill
+  (2.05 ms/token, 16.49 s), then 16 tokens at 44.8 tok/s. P100 max 36 °C /
+  131 W / 92 %, 40HX max 55 °C / 133 W / 100 %, CPU 42 °C ~3.0 GHz.
+- **`--ctx 384000 --kv q4_0`**: load 782.2 s. KV is elastic, max **1.58 GiB**;
+  0.047 GiB was mapped for the 8K test. Layout: P100 5556 experts
+  (10.74 GiB), 40HX pool 1481 hot + 128 scratch (2.94 GiB), pinned host RAM
+  17.11 GiB; 49 % of experts in VRAM, expected hit mass 86 %; spec decode
+  off. After reload the 8K prompt prefilled at 480.5 tok/s and decoded 16
+  tokens at 40.2 tok/s. A full 384K prompt was **not** tested.
+
+### What is off
+
+- **MTP (DMTP-5)** is not loaded: no `--dmtp5`/drafter file and `drafting: off`;
+  the Turing table rates DMTP-5 at x0.68, so the default is off.
+- **mmproj / vision** is not attached (`--mmproj` absent; text-only model set).
+- Speculative decode is auto-off under peer-pool (local covered hit < 40 %).
+- The generic `STRATA_PF_FUSED` / `STRATA_PREFILL_RING` prefill variables are
+  for the main Strata engine; ncx has its own prefill and does not read them
+  (`STRATA_HC_TC_SM75` does not exist anywhere in the repo). `--elastic` and
+  `--prefill` are not ncx options; its parser silently ignores unknown
+  arguments. Use `--tmax`/`NCX_TMAX`, `--kv`, `--peer-*` instead.
 
 ## Notes
 
